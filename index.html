@@ -243,12 +243,13 @@ function showCalendar(kidId) {
   const cfg = KIDS[kidId], today = todayDayNum();
   const days = Array.from({length:TOTAL_DAYS},(_,i) => {
     const n=i+1, locked=n>today, isOpen=opened[kidId].has(n);
+    const available = !locked && !isOpen;
     return `<button class="day-btn${locked?' locked':''}" data-day="${n}"
       style="border:${locked?'2px solid rgba(255,255,255,0.08)':isOpen?`2px solid ${cfg.openedBorder}`:'2px solid rgba(255,255,255,0.5)'};
              background:${locked?'rgba(255,255,255,0.07)':isOpen?cfg.openedBg:'rgba(255,255,255,0.93)'};
              box-shadow:${locked||isOpen?'none':'0 4px 18px rgba(0,0,0,0.25)'};
              cursor:${locked?'not-allowed':'pointer'}">
-      <span class="day-emoji" style="filter:${locked?'grayscale(1) opacity(0.25)':'none'}">${locked?'🔒':cfg.emojis[i]}</span>
+      <span class="day-emoji" style="filter:${locked?'grayscale(1) opacity(0.25)':'none'}">${locked?'🔒':isOpen?cfg.emojis[i]:'🎁'}</span>
       <span class="day-label" style="color:${locked?'rgba(255,255,255,0.2)':cfg.textDark}">${isOpen?'✓ Day '+n:'Day '+n}</span>
     </button>`;
   }).join('');
