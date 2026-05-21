@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Dad's Away!</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800;900&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Nunito', sans-serif; }
+    .ff { font-family: 'Fredoka One', cursive; }
+    button { cursor: pointer; border: none; outline: none; font-family: 'Nunito', sans-serif; background: none; }
+
+    @keyframes konfetti {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+    }
+    @keyframes stickerPop {
+      0%   { transform: scale(0) rotate(-15deg); }
+      60%  { transform: scale(1.15) rotate(5deg); }
+      80%  { transform: scale(0.95) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    #app { min-height: 100vh; }
+    #confetti-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 999; }
+
+    /* HOME */
+    #home {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0d1b4b, #1e3380, #0d1b4b);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 2rem; position: relative; overflow: hidden;
+    }
+    .star { position: absolute; color: white; pointer-events: none; animation: floatStar 3s ease-in-out infinite; }
+    #home h1 {
+      color: white; font-size: clamp(2.2rem, 9vw, 3.2rem);
+      margin-bottom: 0.5rem; text-align: center; position: relative;
+      text-shadow: 0 2px 24px rgba(255,210,60,0.45);
+    }
+    .home-sub { color: rgba(255,255,255,0.6); font-size: 1.05rem; font-weight: 700; margin-bottom: 2.5rem; position: relative; }
+    .kid-buttons { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 340px; position: relative; }
+    .kid-btn {
+      background: rgba(255,255,255,0.95); border-radius: 22px;
+      padding: 1.2rem 1.4rem; display: flex; align-items: center; gap: 1rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.35); transition: transform 0.15s; width: 100%;
+    }
+    .kid-btn:hover  { transform: scale(1.04); }
+    .kid-btn:active { transform: scale(0.96); }
+    .home-footer { color: rgba(255,255,255,0.25); font-size: 0.75rem; margin-top: 2.5rem; position: relative; }
+
+    /* CALENDAR */
+    #calendar { min-height: 100vh; }
+    #cal-header { padding: 1.1rem 1rem 0.6rem; display: flex; align-items: center; gap: 0.7rem; }
+    #back-btn {
+      background: rgba(255,255,255,0.18); color: white; border-radius: 50%;
+      width: 40px; height: 40px; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #cal-title { color: white; font-size: 1.5rem; flex: 1; }
+    #cal-avatar { font-size: 2rem; }
+    #cal-sub { text-align: center; padding-bottom: 0.8rem; }
+    #cal-sub span {
+      background: rgba(255,255,255,0.15); color: white;
+      border-radius: 50px; padding: 0.35rem 1rem; font-size: 0.85rem; font-weight: 700;
+    }
+    #grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem; padding: 0 0.9rem 2rem; max-width: 400px; margin: 0 auto;
+    }
+    .day-btn {
+      aspect-ratio: 1; border-radius: 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; transition: transform 0.12s; width: 100%;
+    }
+    .day-btn:not(.locked):hover  { transform: scale(1.08); }
+    .day-btn:not(.locked):active { transform: scale(0.93); }
+    .day-emoji { font-size: 2.2rem; }
+    .day-label { font-size: 0.65rem; font-weight: 800; }
+
+    /* MODAL */
+    #modal {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 2rem 1.5rem;
+    }
+    #sticker {
+      background: white; border-radius: 36px;
+      width: clamp(150px,45vw,190px); height: clamp(150px,45vw,190px);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.4), 0 0 0 6px rgba(255,255,255,0.12);
+      margin-bottom: 2rem; transform: rotate(-3deg);
+      animation: stickerPop 0.55s cubic-bezier(.22,1.5,.58,1) forwards;
+    }
+    #sticker span { font-size: clamp(75px,20vw,95px); line-height: 1; }
+    #sleeps { text-align: center; margin-bottom: 1rem; animation: fadeUp 0.4s 0.3s ease forwards; opacity: 0; }
+    #sleeps .num { color: white; line-height: 1; font-size: clamp(5rem,24vw,8rem); text-shadow: 0 4px 28px rgba(0,0,0,0.3); }
+    #sleeps .word { color: rgba(255,255,255,0.85); font-size: clamp(1.1rem,5vw,1.5rem); font-weight: 800; }
+    #msg { color: rgba(255,255,255,0.9); font-size: clamp(1rem,4.5vw,1.2rem); font-weight: 700; text-align: center; max-width: 260px; margin-bottom: 2.5rem; animation: fadeUp 0.4s 0.5s ease forwards; opacity: 0; }
+    #close-btn {
+      background: rgba(255,255,255,0.2); color: white; border-radius: 50px;
+      padding: 0.85rem 2.2rem; font-size: 1rem; font-weight: 800;
+      border: 2px solid rgba(255,255,255,0.3);
+      animation: fadeUp 0.4s 0.6s ease forwards; opacity: 0;
+    }
+    #close-btn:hover  { background: rgba(255,255,255,0.3); }
+    #close-btn:active { transform: scale(0.96); }
+  </style>
+</head>
+<body>
+<div id="confetti-layer"></div>
+<div id="app"></div>
+<script>
+const TOTAL_DAYS = 13;
+const DAY_ONE = new Date(2026, 4, 14);
+
+const KIDS = {
+  nathan: {
+    id:'nathan', name:'Nathan', avatar:'🦖', tagline:'Dinos & Cars',
+    emojis:['🦕','🚗','🦖','🏎️','🚙','🦴','🌋','🏁','🚀','🏆','🎮','🛸','💥'],
+    confetti:['🦕','🚗','⭐','🎉','🏆','🦖'], sound:'dino',
+    msgs:[
+      'Dad loves you, champ! 🏆','Missing you like crazy!',"You're my favourite dude!",
+      'Home soon, buddy! 💪','Big hugs incoming! 🤗',"Dad's thinking of you! 🌟",
+      'Halfway there, champion!',"You're the best, Nathan! ⭐",'Racing home to see you! 🏎️',
+      "Can't wait to hang out!",'Almost there, champ! 🚀','ONE more sleep! 🌙','Dad is nearly home!! 🎉'
+    ],
+    bg:'linear-gradient(150deg,#0a3d20 0%,#1a7a40 60%,#0a3d20 100%)',
+    openedBg:'#c8e6d4', openedBorder:'#4caf7d', textDark:'#0a3d20'
+  },
+  layla: {
+    id:'layla', name:'Layla', avatar:'🦄', tagline:'Unicorns & Princesses',
+    emojis:['🦄','👸','🌈','✨','👑','🌸','🌟','💜','🎀','🧚','🦋','💎','🌙'],
+    confetti:['🦄','✨','🌸','💜','⭐','🌈'], sound:'sparkle',
+    msgs:[
+      'Dad loves you, princess! 👑','Missing your smile! 🌸',"You're my magical girl! 🦄",
+      'Home soon, sweetheart! 💜','Big hugs incoming! 🤗',"Dad's thinking of you! ✨",
+      'Halfway there, princess!',"You're the best, Layla! ⭐",'Racing home to see you! 🌟',
+      "Can't wait for cuddles! 🦄",'Almost there, my love! 🚀','ONE more sleep! 🌙','Dad is nearly home!! 🎉'
+    ],
+    bg:'linear-gradient(150deg,#3a0e60 0%,#7a30b8 60%,#3a0e60 100%)',
+    openedBg:'#e8d0f8', openedBorder:'#b07ad4', textDark:'#3a0e60'
+  }
+};
+
+let currentKid = null, activeDay = null;
+let opened = { nathan: new Set(), layla: new Set() };
+
+function loadOpened() {
+  ['nathan','layla'].forEach(k => {
+    try { const v = localStorage.getItem(k+'_opened'); if (v) opened[k] = new Set(JSON.parse(v)); } catch(e){}
+  });
+}
+function saveOpened(k) {
+  try { localStorage.setItem(k+'_opened', JSON.stringify([...opened[k]])); } catch(e){}
+}
+function todayDayNum() {
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.max(1, Math.floor((t - DAY_ONE) / 86400000) + 1);
+}
+
+function playSound(type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    if (type === 'dino') {
+      const r = ctx.createOscillator(), rg = ctx.createGain();
+      r.connect(rg); rg.connect(ctx.destination);
+      r.type = 'sawtooth';
+      r.frequency.setValueAtTime(90, now); r.frequency.exponentialRampToValueAtTime(45, now+0.25);
+      rg.gain.setValueAtTime(0.18, now); rg.gain.exponentialRampToValueAtTime(0.001, now+0.35);
+      r.start(now); r.stop(now+0.35);
+      [262,330,392,523,659].forEach((f,i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination); o.type='square'; o.frequency.value=f;
+        const t=now+0.4+i*0.1; g.gain.setValueAtTime(0.09,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+        o.start(t); o.stop(t+0.25);
+      });
+    } else {
+      [523,659,784,1047,1319,1568].forEach((f,i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=f;
+        const t=now+i*0.09; g.gain.setValueAtTime(0.14,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.45);
+        o.start(t); o.stop(t+0.5);
+      });
+    }
+  } catch(e){}
+}
+
+function fireConfetti(emojis) {
+  const layer = document.getElementById('confetti-layer');
+  layer.innerHTML = '';
+  for (let i=0; i<24; i++) {
+    const s = document.createElement('span');
+    s.textContent = emojis[i%emojis.length];
+    s.style.cssText = `position:absolute;left:${Math.random()*100}%;top:-8%;font-size:${20+Math.random()*20}px;animation:konfetti ${1.4+Math.random()*1.2}s ${Math.random()*0.5}s ease-in forwards;`;
+    layer.appendChild(s);
+  }
+  setTimeout(() => layer.innerHTML='', 3500);
+}
+
+function showHome() {
+  currentKid = null;
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div id="home">
+      <h1 class="ff">Dad's Away! 🌍</h1>
+      <p class="home-sub">Whose calendar is it?</p>
+      <div class="kid-buttons">
+        ${Object.values(KIDS).map(c=>`
+          <button class="kid-btn" data-kid="${c.id}">
+            <span style="font-size:3rem">${c.avatar}</span>
+            <div style="text-align:left">
+              <div class="ff" style="color:${c.textDark};font-size:1.7rem">${c.name}</div>
+              <div style="color:#999;font-size:0.82rem;font-weight:700">${c.tagline}</div>
+            </div>
+            <span style="margin-left:auto;color:#ccc;font-size:1.4rem">›</span>
+          </button>`).join('')}
+      </div>
+      <p class="home-footer">Dad home 27 May 🎉</p>
+    </div>`;
+  const home = document.getElementById('home');
+  for (let i=0;i<28;i++) {
+    const s=document.createElement('span'); s.className='star'; s.textContent='✦';
+    s.style.cssText=`left:${(i*41+7)%100}%;top:${(i*57+11)%100}%;font-size:${7+i%9}px;opacity:${0.2+(i%4)*0.08};animation-duration:${2.5+i%3}s;animation-delay:${i*0.22}s;`;
+    home.appendChild(s);
+  }
+  document.querySelectorAll('.kid-btn').forEach(btn => btn.addEventListener('click', () => showCalendar(btn.dataset.kid)));
+}
+
+function showCalendar(kidId) {
+  currentKid = kidId;
+  const cfg = KIDS[kidId], today = todayDayNum();
+  const days = Array.from({length:TOTAL_DAYS},(_,i) => {
+    const n=i+1, locked=n>today, isOpen=opened[kidId].has(n);
+    return `<button class="day-btn${locked?' locked':''}" data-day="${n}"
+      style="border:${locked?'2px solid rgba(255,255,255,0.08)':isOpen?`2px solid ${cfg.openedBorder}`:'2px solid rgba(255,255,255,0.5)'};
+             background:${locked?'rgba(255,255,255,0.07)':isOpen?cfg.openedBg:'rgba(255,255,255,0.93)'};
+             box-shadow:${locked||isOpen?'none':'0 4px 18px rgba(0,0,0,0.25)'};
+             cursor:${locked?'not-allowed':'pointer'}">
+      <span class="day-emoji" style="filter:${locked?'grayscale(1) opacity(0.25)':'none'}">${locked?'🔒':cfg.emojis[i]}</span>
+      <span class="day-label" style="color:${locked?'rgba(255,255,255,0.2)':cfg.textDark}">${isOpen?'✓ Day '+n:'Day '+n}</span>
+    </button>`;
+  }).join('');
+  document.getElementById('app').innerHTML = `
+    <div id="calendar" style="background:${cfg.bg}">
+      <div id="cal-header">
+        <button id="back-btn">←</button>
+        <span id="cal-title" class="ff">${cfg.name}'s Countdown</span>
+        <span id="cal-avatar">${cfg.avatar}</span>
+      </div>
+      <div id="cal-sub"><span>Open today's button! 🌅</span></div>
+      <div id="grid">${days}</div>
+    </div>`;
+  document.getElementById('back-btn').addEventListener('click', showHome);
+  document.querySelectorAll('.day-btn:not(.locked)').forEach(btn => btn.addEventListener('click', () => handleDay(parseInt(btn.dataset.day))));
+}
+
+function handleDay(dayNum) {
+  opened[currentKid].add(dayNum); saveOpened(currentKid);
+  activeDay = dayNum; showModal();
+  playSound(KIDS[currentKid].sound); fireConfetti(KIDS[currentKid].confetti);
+}
+
+function showModal() {
+  const cfg=KIDS[currentKid], sleeps=TOTAL_DAYS-activeDay+1;
+  document.getElementById('app').innerHTML = `
+    <div id="modal" style="background:${cfg.bg}">
+      <div id="sticker"><span>${cfg.emojis[activeDay-1]}</span></div>
+      <div id="sleeps">
+        <div class="num ff">${sleeps}</div>
+        <div class="word">${sleeps===1?'sleep left!':'sleeps left!'}</div>
+      </div>
+      <p id="msg">${cfg.msgs[activeDay-1]}</p>
+      <button id="close-btn">Back to my calendar</button>
+    </div>`;
+  document.getElementById('close-btn').addEventListener('click', () => showCalendar(currentKid));
+}
+
+loadOpened();
+showHome();
+</script>
+</body>
+</html>
