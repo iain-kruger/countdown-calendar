@@ -228,6 +228,7 @@ function showHome() {
           </button>`).join('')}
       </div>
       <p class="home-footer">Dad home 27 May 🎉</p>
+      <button id="reset-btn" style="position:absolute;bottom:1.2rem;right:1.2rem;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.3);border:1px solid rgba(255,255,255,0.12);border-radius:50px;padding:0.4rem 0.9rem;font-size:0.7rem;font-weight:700;">Reset</button>
     </div>`;
   const home = document.getElementById('home');
   for (let i=0;i<28;i++) {
@@ -236,6 +237,16 @@ function showHome() {
     home.appendChild(s);
   }
   document.querySelectorAll('.kid-btn').forEach(btn => btn.addEventListener('click', () => showCalendar(btn.dataset.kid)));
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    const pw = prompt('Enter password to reset:');
+    if (pw === '123') {
+      ['nathan','layla'].forEach(k => { opened[k] = new Set(); localStorage.removeItem(k+'_opened'); });
+      alert('All days reset!');
+      showHome();
+    } else if (pw !== null) {
+      alert('Wrong password.');
+    }
+  });
 }
 
 function showCalendar(kidId) {
